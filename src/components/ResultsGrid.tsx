@@ -16,18 +16,18 @@ export default function ResultsGrid({ searchQuery, activeFilters }: ResultsGridP
 
   return (
     <div className="mt-6">
-      <h2 className="text-xl font-bold mb-4 text-zinc-200">Search Results</h2>
+      <h2 className="section-title">Sample results</h2>
       
       {/* Pionowa lista elementów */}
       <div className="flex flex-col space-y-3">
         {results.map((song) => (
           <div 
             key={song.id}
-            className="bg-[#1a1a1a] border border-zinc-800 hover:border-zinc-600 px-5 py-3.5 rounded-xl transition-all cursor-pointer flex items-center justify-between"
+            className="track-row"
           >
             <div className="flex items-center space-x-4 min-w-0 pr-4">
-              <div className="w-10 h-10 rounded-lg bg-[#2a2a2a] flex items-center justify-center text-zinc-400 shrink-0">
-                🎵
+              <div className="track-icon" aria-hidden="true">
+                ♫
               </div>
               <div className="min-w-0">
                 <h3 className="font-semibold text-white text-sm truncate">{song.title}</h3>
@@ -36,10 +36,10 @@ export default function ResultsGrid({ searchQuery, activeFilters }: ResultsGridP
             </div>
             
             <div className="flex items-center space-x-2 shrink-0">
-              <span className="text-xs bg-[#2a2a2a] text-zinc-300 px-2.5 py-1 rounded-md hidden sm:inline-block">
+              <span className="track-tag">
                 {song.genre}
               </span>
-              <span className="text-xs bg-[#2a2a2a] text-zinc-300 px-2.5 py-1 rounded-md hidden sm:inline-block">
+              <span className="track-tag">
                 {song.bpm} BPM
               </span>
               <span className="text-xs text-zinc-400 font-mono px-2 py-1">

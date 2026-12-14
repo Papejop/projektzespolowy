@@ -2,63 +2,116 @@ import { useState } from 'react';
 import FilterDropdown from './FilterDropdown';
 
 interface FilterBarProps {
-  activeFilters: Record<string, any>;
-  setActiveFilters: React.Dispatch<React.SetStateAction<Record<string, any>>>;
+  activeFilters: Record<string, string | number>;
+  setActiveFilters: React.Dispatch<React.SetStateAction<Record<string, string | number>>>;
+}
+
+const lengthLimit = 10;
+const lengthStep = 0.5;
+const genres = ['Pop', 'Rock', 'Electronic', 'Hip-Hop', 'Acoustic'];
+
+function formatLength(minutes: number) {
+  const seconds = Math.round(minutes * 60);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
 export default function FilterBar({ activeFilters, setActiveFilters }: FilterBarProps) {
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const minLength = Number(activeFilters.minLength ?? 0);
+  const maxLength = Number(activeFilters.maxLength ?? lengthLimit);
+  const lengthLabel = `${formatLength(minLength)}–${formatLength(maxLength)}`;
+  const lengthSelected = minLength > 0 || maxLength < lengthLimit;
 
-  const filterCategories = [
-    { label: 'Genre', key: 'genre', type: 'dropdown', options: ['Pop', 'Rock', 'Electronic', 'Hip-Hop', 'Acoustic'] },
-    { label: 'Mood', key: 'mood', type: 'dropdown', options: ['Happy', 'Sad', 'Energetic', 'Calm', 'Dark'] },
-    { label: 'Vocals', key: 'vocals', type: 'dropdown', options: ['Has Vocals', 'Instrumental', 'Male', 'Female'] },
-    { label: 'BPM', key: 'bpm', type: 'slider', min: 60, max: 180, step: 1, unit: ' BPM' },
-    { label: 'Min Length', key: 'minLength', type: 'slider', min: 0, max: 10, step: 0.5, unit: ' min' },
-    { label: 'Max Length', key: 'maxLength', type: 'slider', min: 0, max: 10, step: 0.5, unit: ' min' },
-    { label: 'Keys', key: 'key', type: 'dropdown', options: ['C Major', 'A Minor', 'F# Minor', 'G Major'] },
-    { label: 'Instruments', key: 'instruments', type: 'dropdown', options: ['Guitar', 'Piano', 'Synthesizer', 'Drums'] },
-    { label: 'Stems', key: 'stems', type: 'dropdown', options: ['Has Stems', 'Full Mix Only'] }
-  ];
+  const toggleDropdown = (label: string) => {
+    setOpenDropdown((current) => current === label ? null : label);
+  };
 
-  // Funkcja aktualizująca konkretny filtr
-  const handleFilterChange = (key: string, value: any) => {
-    setActiveFilters((prev) => {
-      if (value === null) {
-        const updated = { ...prev };
-        delete updated[key];
-        return updated;
-      }
-      return { ...prev, [key]: value };
+  const updateFilter = (key: string, value: string | number | null) => {
+    setActiveFilters((previous) => {
+      const updated = { ...previous };
+      if (value === null) delete updated[key];
+      else updated[key] = value;
+      return updated;
     });
   };
 
-  return (
-    <div className="flex items-center flex-wrap gap-3 mb-8 relative z-20">
-      <button className="flex items-center space-x-2 bg-[#2a2a2a] hover:bg-[#333333] border border-zinc-700 px-4 py-2 rounded-full text-sm font-medium transition-colors whitespace-nowrap text-white cursor-pointer">
-        <span>⚙️</span>
-        <span>All filters</span>
-      </button>
+  const clearLength = () => {
+    setActiveFilters(({ minLength: _min, maxLength: _max, ...otherFilters }) => otherFilters);
+  };
 
-      {filterCategories.map((cat, index) => (
-        <FilterDropdown 
-          key={index} 
-          label={cat.label} 
-          type={cat.type as 'dropdown' | 'slider'}
-          options={cat.options}
-          min={cat.min}
-          max={cat.max}
-          step={cat.step}
-          unit={cat.unit}
-          // Przekazujemy aktualnie wybraną wartość z App.tsx do dropdownu
-          selectedValue={activeFilters[cat.key] ?? null}
-          onChange={(val) => handleFilterChange(cat.key, val)}
-          isOpen={openDropdown === cat.label}
-          onToggle={() => {
-            setOpenDropdown(openDropdown === cat.label ? null : cat.label);
-          }}
-        />
-      ))}
+  return (
+    <div className="filter-bar" role="group" aria-label="Filters">
+      <FilterDropdown
+        label="Genre"
+        options={genres}
+        selectedValue={activeFilters.genre ?? null}
+        onChange={(value) => updateFilter('genre', value)}
+        isOpen={openDropdown === 'Genre'}
+        onToggle={() => toggleDropdown('Genre')}
+      />
+      <FilterDropdown
+        label="BPM"
+        type="slider"
+        min={60}
+        max={180}
+        unit=" BPM"
+        selectedValue={activeFilters.bpm ?? null}
+        onChange={(value) => updateFilter('bpm', value)}
+        isOpen={openDropdown === 'BPM'}
+        onToggle={() => toggleDropdown('BPM')}
+      />
+      <FilterDropdown
+        label="Length"
+        selectedValue={lengthSelected ? lengthLabel : null}
+        onChange={clearLength}
+        isOpen={openDropdown === 'Length'}
+        onToggle={() => toggleDropdown('Length')}
+      >
+        <fieldset className="length-picker">
+          <legend className="sr-only">Track duration</legend>
+          <div className="length-values" aria-hidden="true">
+            <span>{formatLength(minLength)}</span>
+            <span>{formatLength(maxLength)}</span>
+          </div>
+          <div className="length-slider" data-overlap={minLength === maxLength}>
+            <div className="length-rail" aria-hidden="true">
+              <div
+                className="length-selection"
+                style={{
+                  left: `${minLength / lengthLimit * 100}%`,
+                  right: `${(1 - maxLength / lengthLimit) * 100}%`,
+                }}
+              />
+            </div>
+            <input
+              type="range"
+              aria-label="Minimum track length"
+              aria-valuetext={formatLength(minLength)}
+              min={0}
+              max={lengthLimit}
+              step={lengthStep}
+              value={minLength}
+              onChange={(event) => {
+                const value = Math.min(Number(event.target.value), maxLength);
+                updateFilter('minLength', value === 0 ? null : value);
+              }}
+            />
+            <input
+              type="range"
+              aria-label="Maximum track length"
+              aria-valuetext={formatLength(maxLength)}
+              min={0}
+              max={lengthLimit}
+              step={lengthStep}
+              value={maxLength}
+              onChange={(event) => {
+                const value = Math.max(Number(event.target.value), minLength);
+                updateFilter('maxLength', value === lengthLimit ? null : value);
+              }}
+            />
+          </div>
+        </fieldset>
+      </FilterDropdown>
     </div>
   );
 }
