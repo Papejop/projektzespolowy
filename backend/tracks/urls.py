@@ -1,6 +1,6 @@
 from django.urls import path
-from tracks.views import VibeSearchAPIView
+from tracks.views import VibeSearchView
 
 urlpatterns = [
-    path('search/', VibeSearchAPIView.as_view(), name='vibe-search'),
+    path("search/", VibeSearchView.as_view(), name="vibe-search"),
 ]
