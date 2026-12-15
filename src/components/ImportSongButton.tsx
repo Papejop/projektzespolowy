@@ -66,8 +66,9 @@ export function ImportSongButton({ onImported }: Props) {
         type="button"
         onClick={() => fileInputRef.current?.click()}
         disabled={isUploading}
-        className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-50"
+        className="import-action"
       >
+        <span aria-hidden="true">+</span>
         {isUploading ? "Embedding & Saving..." : "Import Song"}
       </button>
       {status && <p className="text-xs text-emerald-400">{status}</p>}

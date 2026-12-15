@@ -42,26 +42,23 @@ export default function FilterDropdown({
   };
 
   return (
-    <div className="relative inline-block text-left">
+    <div className="filter-control">
       <button
         onClick={onToggle}
-        className={`flex items-center space-x-1 px-4 py-2 rounded-full text-sm transition-colors whitespace-nowrap border cursor-pointer ${
-          selectedValue !== null 
-            ? 'bg-[#2a2a2a] text-white border-zinc-500' 
-            : 'bg-[#1a1a1a] text-zinc-300 border-zinc-800 hover:border-zinc-600'
-        }`}
+        aria-expanded={isOpen}
+        className={`filter-button${selectedValue !== null ? ' is-active' : ''}`}
       >
         <span>{getButtonLabel()}</span>
-        <span className="text-xs text-zinc-500">▼</span>
+        <span className="filter-chevron" aria-hidden="true" />
       </button>
 
       {isOpen && (
-        <div className="absolute left-0 mt-2 w-56 bg-[#181818] border border-zinc-600 rounded-xl shadow-2xl z-[9999] p-3">
+        <div className="filter-popover">
           
           {selectedValue !== null && (
             <button
               onClick={() => { onChange(null); onToggle(); }}
-              className="w-full text-left px-2 py-1 mb-2 text-xs text-zinc-400 hover:text-white hover:bg-[#252525] rounded border-b border-zinc-800 cursor-pointer"
+              className="filter-clear mb-2"
             >
               Wyczyść filtr
             </button>
@@ -83,7 +80,7 @@ export default function FilterDropdown({
                 step={step}
                 value={selectedValue !== null ? selectedValue : min}
                 onChange={handleSliderChange}
-                className="w-full accent-white cursor-pointer bg-zinc-700 h-1.5 rounded-lg"
+                className="filter-slider"
               />
             </div>
           ) : (

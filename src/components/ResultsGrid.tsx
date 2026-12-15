@@ -85,12 +85,14 @@ export default function ResultsGrid({ searchQuery, activeFilters }: ResultsGridP
 
   if (loading) {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
+      <div className="library-list">
         {Array.from({ length: 6 }).map((_, idx) => (
           <div
             key={idx}
-            className="h-28 rounded-xl bg-[#1e1e1e] border border-zinc-800 animate-pulse p-4"
-          />
+            className="track-row"
+          >
+            <div className="track-placeholder motion-safe:animate-pulse" />
+          </div>
         ))}
       </div>
     );
@@ -98,7 +100,7 @@ export default function ResultsGrid({ searchQuery, activeFilters }: ResultsGridP
 
   if (error) {
     return (
-      <div className="mt-4 rounded-xl border border-rose-500/40 bg-rose-950/20 p-4 text-sm text-rose-300">
+      <div className="library-notice library-error">
         {error}
       </div>
     );
@@ -106,46 +108,46 @@ export default function ResultsGrid({ searchQuery, activeFilters }: ResultsGridP
 
   if (tracks.length === 0) {
     return (
-      <div className="mt-4 rounded-xl border border-zinc-800 bg-[#1a1a1a] p-8 text-center text-sm text-zinc-400">
+      <div className="library-notice">
         No matching tracks found. Try another vibe query or widen your BPM / length filters.
       </div>
     );
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
+    <div className="library-list">
       {tracks.map((track) => (
         <div
           key={track.id}
-          className="rounded-xl bg-[#1e1e1e] hover:bg-[#252525] border border-zinc-800 p-4 transition-colors flex flex-col justify-between gap-3"
+          className="track-row"
         >
           <div>
-            <h3 className="text-base font-semibold text-white truncate">{track.title}</h3>
-            <p className="text-sm text-zinc-400 truncate">{track.artist}</p>
+            <h3 className="track-title">{track.title}</h3>
+            <p className="track-detail">{track.artist}</p>
             {track.album && (
-              <p className="text-xs text-zinc-500 truncate mt-0.5">{track.album}</p>
+              <p className="track-detail">{track.album}</p>
             )}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-300 pt-2 border-t border-zinc-800/80">
-            <div className="flex items-center gap-2">
+          <div className="track-meta">
+            <div className="track-detail">
               {track.genre && (
-                <span className="rounded-md bg-zinc-800 px-2 py-0.5 text-zinc-300">
+                <span>
                   {track.genre}
                 </span>
               )}
               {track.bpm != null && (
-                <span className="rounded-md bg-indigo-500/15 text-indigo-300 px-2 py-0.5">
+                <span className="track-bpm">
                   {track.bpm} BPM
                 </span>
               )}
             </div>
 
-            <div className="flex items-center gap-2 text-zinc-400">
+            <div className="track-detail track-stats">
               <span>{formatDuration(track.duration_seconds)}</span>
               {track.distance != null && (
-                <span className="text-zinc-500">
-                  · {(1 - track.distance).toFixed(2)} match
+                <span>
+                  {(1 - track.distance).toFixed(2)} match
                 </span>
               )}
             </div>
