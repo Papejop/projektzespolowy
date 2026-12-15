@@ -77,7 +77,7 @@ export default function FilterBar({ activeFilters, setActiveFilters }: FilterBar
   const isLengthOpen = openDropdown === 'Length';
 
   return (
-    <div className="flex items-center flex-wrap gap-3 mb-8 relative z-20">
+    <div className="search-filters">
       <FilterDropdown
         label={bpmFilter.label}
         type={bpmFilter.type}
@@ -93,31 +93,28 @@ export default function FilterBar({ activeFilters, setActiveFilters }: FilterBar
         }}
       />
 
-      <div className="relative">
+      <div className="filter-control length-filter">
         <button
           type="button"
           onClick={() => setOpenDropdown(isLengthOpen ? null : 'Length')}
-          className={`flex items-center space-x-2 border px-4 py-2 rounded-full text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
-            isLengthActive
-              ? 'bg-indigo-600/20 border-indigo-500 text-indigo-200'
-              : 'bg-[#2a2a2a] hover:bg-[#333333] border-zinc-700 text-white'
-          }`}
+          aria-expanded={isLengthOpen}
+          className={`filter-button${isLengthActive ? ' is-active' : ''}`}
         >
           <span>{getLengthLabel()}</span>
-          <span className="text-xs text-zinc-400">{isLengthOpen ? '▲' : '▼'}</span>
+          <span className="filter-chevron" aria-hidden="true" />
         </button>
 
         {isLengthOpen && (
-          <div className="absolute left-0 mt-2 w-72 rounded-xl bg-[#222222] border border-zinc-700 p-4 shadow-xl z-30">
+          <div className="filter-popover filter-popover-length">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+              <span className="text-xs font-semibold">
                 Length (min)
               </span>
               {isLengthActive && (
                 <button
                   type="button"
                   onClick={() => handleLengthChange(null, null)}
-                  className="text-xs text-indigo-400 hover:text-indigo-300 cursor-pointer"
+                  className="filter-clear"
                 >
                   Clear
                 </button>
@@ -135,7 +132,7 @@ export default function FilterBar({ activeFilters, setActiveFilters }: FilterBar
                       maxLength
                     )
                   }
-                  className="rounded-lg bg-[#161616] border border-zinc-700 px-2.5 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                  className="filter-select"
                 >
                   <option value="">Any</option>
                   {LENGTH_VALUES.map((val) => (
@@ -156,7 +153,7 @@ export default function FilterBar({ activeFilters, setActiveFilters }: FilterBar
                       e.target.value === '' ? null : Number(e.target.value)
                     )
                   }
-                  className="rounded-lg bg-[#161616] border border-zinc-700 px-2.5 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                  className="filter-select"
                 >
                   <option value="">Any</option>
                   {LENGTH_VALUES.map((val) => (
