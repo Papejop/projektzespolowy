@@ -54,19 +54,24 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#121212] text-white p-8 font-sans w-full">
-      <div className="max-w-7xl mx-auto">
-        <div className="flex items-center justify-end mb-4">
+    <div className="music-app">
+      <header className="app-header">
+        <div className="app-header-inner">
+          <div className="app-brand">
+            <span className="app-brand-mark" aria-hidden="true">♫</span>
+            MusicSearch
+          </div>
           <ImportSongButton onImported={handleTrackImported} />
         </div>
+      </header>
 
-        <div>
-          <SearchBar
-            searchQuery={searchQuery}
-            setSearchQuery={setSearchQuery}
-            onSearch={handleSearch}
-          />
-        </div>
+      <main className="music-main">
+        <h1 className="search-heading">Search your library</h1>
+        <SearchBar
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
+          onSearch={handleSearch}
+        />
 
         <FilterBar
           activeFilters={activeFilters}
@@ -80,16 +85,16 @@ export default function App() {
           />
         ) : (
           <div>
-            <div className="flex justify-between items-center mb-2">
+            <div className="library-heading">
               <span className="text-sm text-zinc-400">
                 Wyniki dla: <strong className="text-white">"{searchQuery || 'Wszystko'}"</strong>
                 {Object.keys(activeFilters).length > 0 && (
-                  <span className="ml-2 text-xs text-zinc-500">(z filtrami)</span>
+                  <span className="ml-2 text-xs">(z filtrami)</span>
                 )}
               </span>
               <button
                 onClick={handleReset}
-                className="text-xs bg-[#2a2a2a] hover:bg-[#333333] px-3 py-1.5 rounded-lg text-zinc-300 transition-colors cursor-pointer"
+                className="library-action"
               >
                 ← Wróć do historii
               </button>
@@ -101,7 +106,7 @@ export default function App() {
             />
           </div>
         )}
-      </div>
+      </main>
     </div>
   );
 }
